@@ -1,0 +1,25 @@
+From 84fda2e5cddeeaa70b9ec27729ac292abbd400a7 Mon Sep 17 00:00:00 2001
+From: Martell Malone <martellmalone@gmail.com>
+Date: Tue, 25 Nov 2014 21:20:09 +0000
+Subject: [PATCH 1/2] Use libdir for plugins on msys2
+
+---
+ modules/gui/skins2/win32/win32_factory.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/modules/gui/skins2/win32/win32_factory.cpp b/modules/gui/skins2/win32/win32_factory.cpp
+index 4f2df1a545..95663707b4 100644
+--- a/modules/gui/skins2/win32/win32_factory.cpp
++++ b/modules/gui/skins2/win32/win32_factory.cpp
+@@ -244,6 +244,8 @@ bool Win32Factory::init()
+     {
+         m_resourcePath.push_back( (std::string)datadir + "\\skins" );
+         m_resourcePath.push_back( (std::string)datadir + "\\skins2" );
++        m_resourcePath.push_back( (std::string)datadir + "\\vlc\\skins");
++        m_resourcePath.push_back( (std::string)datadir + "\\vlc\\skins2");
+         m_resourcePath.push_back( (std::string)datadir + "\\share\\skins" );
+         m_resourcePath.push_back( (std::string)datadir + "\\share\\skins2" );
+         free( datadir );
+-- 
+2.56.1.windows.1
+
