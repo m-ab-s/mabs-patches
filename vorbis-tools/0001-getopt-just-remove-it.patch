@@ -1,7 +1,7 @@
-From 6abe7c42cf380a59dfdd02de816b9e7c75066a8a Mon Sep 17 00:00:00 2001
+From 72f21f22858f9ca5bac3fa9b1d1a43b91b03485d Mon Sep 17 00:00:00 2001
 From: Christopher Degawa <ccom@randomderp.com>
 Date: Thu, 8 May 2025 11:09:04 -0500
-Subject: [PATCH 2/2] getopt: just remove it
+Subject: [PATCH] getopt: just remove it
 
 It's too much work to try to figure out how to make it work with gcc15.
 
@@ -218,7 +218,7 @@ index cfcc92c..0000000
 -
 -#endif /* getopt.h */
 diff --git a/ogg123/cmdline_options.c b/ogg123/cmdline_options.c
-index b4389d9..4c81f4f 100644
+index f3c7f45..9f7629c 100644
 --- a/ogg123/cmdline_options.c
 +++ b/ogg123/cmdline_options.c
 @@ -24,7 +24,7 @@
@@ -1496,7 +1496,7 @@ index 3d264f2..0000000
 -
 -#endif /* TEST */
 diff --git a/vorbiscomment/vcomment.c b/vorbiscomment/vcomment.c
-index 2f1e17a..58015ab 100644
+index 9c93f05..cd3c942 100644
 --- a/vorbiscomment/vcomment.c
 +++ b/vorbiscomment/vcomment.c
 @@ -24,7 +24,7 @@
@@ -1509,5 +1509,5 @@ index 2f1e17a..58015ab 100644
  #include "i18n.h"
  
 -- 
-2.49.0.windows.1
+2.56.1.windows.1
 
