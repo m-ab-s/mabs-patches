@@ -1,7 +1,7 @@
-From 2817ba6194678ccf9fc542158494aa1b872cf872 Mon Sep 17 00:00:00 2001
+From 8cde6804e8ad640febb41e9ee3f6e520fe5b0f55 Mon Sep 17 00:00:00 2001
 From: Christopher Degawa <ccom@randomderp.com>
 Date: Fri, 24 Dec 2021 11:26:32 -0600
-Subject: [PATCH 2/3] shaderc_util: add install()
+Subject: [PATCH 2/2] shaderc_util: add install()
 
 needed for static linking
 
@@ -11,10 +11,10 @@ Signed-off-by: Christopher Degawa <ccom@randomderp.com>
  1 file changed, 7 insertions(+)
 
 diff --git a/libshaderc_util/CMakeLists.txt b/libshaderc_util/CMakeLists.txt
-index 69ba519..f741667 100644
+index 8430ece..da2f248 100644
 --- a/libshaderc_util/CMakeLists.txt
 +++ b/libshaderc_util/CMakeLists.txt
-@@ -87,3 +87,10 @@ if(${SHADERC_ENABLE_TESTS})
+@@ -89,3 +89,10 @@ if(${SHADERC_ENABLE_TESTS})
    add_dependencies(shaderc_util_file_finder_test testdata)
    add_dependencies(shaderc_util_io_shaderc_test testdata)
  endif()
@@ -26,5 +26,5 @@ index 69ba519..f741667 100644
 +    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
 +endif(SHADERC_ENABLE_INSTALL)
 -- 
-2.43.0
+2.56.1.windows.1
 
