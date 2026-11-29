@@ -1,4 +1,4 @@
-From 31d6b7c504f4ae0daaed78421c517192dea0016d Mon Sep 17 00:00:00 2001
+From 270409d9697d0d7afd543a50714f4b4f7803e1f8 Mon Sep 17 00:00:00 2001
 From: Christopher Degawa <ccom@randomderp.com>
 Date: Fri, 25 Sep 2020 03:17:10 +0000
 Subject: [PATCH 7/7] qmake: Patch win32-*g++ for static builds
@@ -36,5 +36,5 @@ index 5de482f23b..58c815a881 100644
 +QMAKE_CFLAGS_RELEASE -= -O3
 +DEFINES += QT_STATIC_BUILD
 -- 
-2.25.1
+2.56.1.windows.1
 
