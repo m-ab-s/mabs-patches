@@ -1,7 +1,7 @@
-From 7ed795ccdb5ad66cf5b5f2d2241c41553721ae5e Mon Sep 17 00:00:00 2001
+From 72732d5b17a9ca84fe7e2cfe47b7c99f64849ff1 Mon Sep 17 00:00:00 2001
 From: Christopher Degawa <ccom@randomderp.com>
 Date: Thu, 24 Sep 2020 03:35:43 +0000
-Subject: [PATCH 3/6] Remove wine prefix before fxc2
+Subject: [PATCH 3/7] Remove wine prefix before fxc2
 
 Signed-off-by: Christopher Degawa <ccom@randomderp.com>
 ---
@@ -22,5 +22,5 @@ index 9f3ea8c9e3..b113c5c391 100644
      !isEmpty(fxc) {
          $${1}.value = $$clean_path($$fxc)
 -- 
-2.25.1
+2.56.1.windows.1
 
