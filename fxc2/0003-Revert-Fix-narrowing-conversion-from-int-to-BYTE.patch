@@ -1,0 +1,35 @@
+From b5c91c20b4191c193787fffd75e7910c5346a34a Mon Sep 17 00:00:00 2001
+From: Pierre Lamot <pierre.lamot@yahoo.fr>
+Date: Mon, 14 Jan 2019 15:37:02 +0100
+Subject: [PATCH 3/3] Revert "Fix: narrowing conversion from 'int' to 'BYTE'"
+
+This reverts commit 82527b81104e5e21390d3ddcd328700c67ce73d4.
+---
+ fxc2.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/fxc2.cpp b/fxc2.cpp
+index 16f9c4d..69b5c29 100755
+--- a/fxc2.cpp
++++ b/fxc2.cpp
+@@ -314,7 +314,7 @@ int main(int argc, const char* argv[])
+     FILE* f;
+     errno_t err = fopen_s(&f, outputFile, "w");
+ 
+-    fprintf(f, "const signed char %s[] =\n{\n", variableName);
++    fprintf(f, "const BYTE %s[] =\n{\n", variableName);
+     for (int i = 0; i < len; i++) {
+      fprintf(f, "%4i", outString[i]);
+      if (i != len - 1)
+@@ -323,7 +323,7 @@ int main(int argc, const char* argv[])
+        fprintf(f, "\n");
+     }
+ 
+-    fprintf(f, "\n};\n");
++    fprintf(f, "\n};");
+     fclose(f);
+ 
+     if(verbose) {
+-- 
+2.56.1.windows.1
+
