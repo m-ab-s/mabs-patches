@@ -1,7 +1,7 @@
-From b5c91c20b4191c193787fffd75e7910c5346a34a Mon Sep 17 00:00:00 2001
+From c84f118d7e4bbeaa46b1184cbe025fbcf6cbf42c Mon Sep 17 00:00:00 2001
 From: Pierre Lamot <pierre.lamot@yahoo.fr>
 Date: Mon, 14 Jan 2019 15:37:02 +0100
-Subject: [PATCH 3/3] Revert "Fix: narrowing conversion from 'int' to 'BYTE'"
+Subject: [PATCH 3/4] Revert "Fix: narrowing conversion from 'int' to 'BYTE'"
 
 This reverts commit 82527b81104e5e21390d3ddcd328700c67ce73d4.
 ---
