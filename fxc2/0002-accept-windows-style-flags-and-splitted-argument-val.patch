@@ -1,7 +1,7 @@
-From 9903ba885e556a919de7f9c72391aa1e1eae45c7 Mon Sep 17 00:00:00 2001
+From 9cf77e3f3d5cfe73aa7eec9017a6b8e19d65c649 Mon Sep 17 00:00:00 2001
 From: Pierre Lamot <pierre.lamot@yahoo.fr>
 Date: Mon, 14 Jan 2019 15:09:36 +0100
-Subject: [PATCH 2/3] accept windows style flags and splitted argument value
+Subject: [PATCH 2/4] accept windows style flags and splitted argument value
 
   - accept windows style flags: /opt or -opt
   - accept split arguments : -FhFilename.h or -Fh Filename

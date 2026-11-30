@@ -1,0 +1,61 @@
+From c073d15aa91be3036eded0db0c72827348333bad Mon Sep 17 00:00:00 2001
+From: Sihu Hwang <129564966+hwangsihu@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:43:39 +0900
+Subject: [PATCH 4/4] add /Fo option to write the compiled shader to a binary
+ file
+
+---
+ fxc2.cpp | 23 ++++++++++++++++++++++-
+ 1 file changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/fxc2.cpp b/fxc2.cpp
+index 69b5c29..a67de63 100755
+--- a/fxc2.cpp
++++ b/fxc2.cpp
+@@ -109,6 +109,7 @@ int main(int argc, const char* argv[])
+   char* entryPoint = NULL;
+   char* variableName = NULL;
+   char* outputFile = NULL;
++  bool binaryOutput = false;
+   char* defineOption = NULL;
+   int numDefines = 1;
+   D3D_SHADER_MACRO* defines = new D3D_SHADER_MACRO[numDefines];
+@@ -164,6 +165,12 @@ int main(int argc, const char* argv[])
+         printf ("option -Fh (Output File) with arg %s\n", outputFile);
+       }
+       continue;
++    } else if (parseOpt("Fo", argc, argv, &index, &outputFile)) {
++      binaryOutput = true;
++      if(verbose) {
++        printf ("option -Fo (Output File) with arg %s\n", outputFile);
++      }
++      continue;
+     } else if (parseOpt("?", argc, argv, &index, NULL)) {
+       print_usage_arg();
+       continue;
+@@ -312,7 +319,21 @@ int main(int argc, const char* argv[])
+     int len = output->GetBufferSize();
+ 
+     FILE* f;
+-    errno_t err = fopen_s(&f, outputFile, "w");
++    errno_t err = fopen_s(&f, outputFile, binaryOutput ? "wb" : "w");
++    if (err) {
++      printf("Could not open %s for writing\n", outputFile);
++      output->Release();
++      return 1;
++    }
++
++    if (binaryOutput) {
++      fwrite(outString, 1, len, f);
++      fclose(f);
++      if(verbose) {
++        printf("Wrote %i bytes of shader output to %s\n", len, outputFile);
++      }
++      return 0;
++    }
+ 
+     fprintf(f, "const BYTE %s[] =\n{\n", variableName);
+     for (int i = 0; i < len; i++) {
+-- 
+2.56.1.windows.1
+
