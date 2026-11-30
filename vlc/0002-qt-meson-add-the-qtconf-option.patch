@@ -1,0 +1,49 @@
+From 1256457f921e6895d783b950e7a454a20302af50 Mon Sep 17 00:00:00 2001
+From: Sihu Hwang <129564966+hwangsihu@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 20:44:29 +0900
+Subject: [PATCH 2/3] qt: meson: add the qtconf option
+
+---
+ meson_options.txt          | 5 +++++
+ modules/gui/qt/meson.build | 2 ++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/meson_options.txt b/meson_options.txt
+index 9e17562..fe49857 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -175,6 +175,11 @@ option('qt_qml_debug',
+     value: false,
+     description: 'Enable/disable Qt QML debugger')
+ 
++option('qtconf',
++    type : 'string',
++    value : '',
++    description : 'Location of the Qt6 qt.conf file to use with qmake6')
++
+ option('skins2',
+     type : 'feature',
+     value : 'auto',
+diff --git a/modules/gui/qt/meson.build b/modules/gui/qt/meson.build
+index 4df4851..6fdb99c 100644
+--- a/modules/gui/qt/meson.build
++++ b/modules/gui/qt/meson.build
+@@ -1053,6 +1053,7 @@ if qt6_dep.found()
+                 prog_python,
+                 meson.current_source_dir() / 'scripts/static_dirs.py',
+                 '--qmake', qmake6.full_path(),
++                '--qtconf', get_option('qtconf'),
+                 '--pro', meson.current_source_dir() / 'qt6.pro',
+                 '--builddir', meson.current_build_dir(),
+                 '--cflags',
+@@ -1068,6 +1069,7 @@ if qt6_dep.found()
+                 prog_python,
+                 meson.current_source_dir() / 'scripts/static_dirs.py',
+                 '--qmake', qmake6.full_path(),
++                '--qtconf', get_option('qtconf'),
+                 '--pro', meson.current_source_dir() / 'qt6.pro',
+                 '--builddir', meson.current_build_dir(),
+                 '--libs', '--ldflags',
+-- 
+2.56.1.windows.1
+

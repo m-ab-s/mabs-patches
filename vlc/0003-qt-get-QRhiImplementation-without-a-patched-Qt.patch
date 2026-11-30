@@ -1,0 +1,48 @@
+From 5c49a98b1f414ad80cfaa05f4670fd5546bcfc6b Mon Sep 17 00:00:00 2001
+From: Sihu Hwang <129564966+hwangsihu@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 21:03:35 +0900
+Subject: [PATCH 3/3] qt: get QRhiImplementation without a patched Qt
+
+---
+ .../gui/qt/maininterface/compositor_dcomp.cpp    | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/modules/gui/qt/maininterface/compositor_dcomp.cpp b/modules/gui/qt/maininterface/compositor_dcomp.cpp
+index a70e789..c89f1f4 100644
+--- a/modules/gui/qt/maininterface/compositor_dcomp.cpp
++++ b/modules/gui/qt/maininterface/compositor_dcomp.cpp
+@@ -54,6 +54,18 @@
+ #include <memory>
+ #include <type_traits>
+ 
++namespace {
++
++struct RhiResourceAccessor : QRhiResource
++{
++    static QRhiImplementation *implementation(QRhiResource *resource)
++    {
++        return resource->*(&RhiResourceAccessor::m_rhi);
++    }
++};
++
++}
++
+ namespace vlc {
+ 
+ int CompositorDirectComposition::windowEnable(const vlc_window_cfg_t *)
+@@ -201,10 +213,10 @@ bool CompositorDirectComposition::setup()
+     const auto rhi = m_quickView->rhi();
+     assert(rhi);
+ 
+-    QRhiImplementation* const rhiImplementation = rhi->implementation();
+-    assert(rhiImplementation);
+     QRhiSwapChain* const rhiSwapChain = m_quickView->swapChain();
+     assert(rhiSwapChain);
++    QRhiImplementation* const rhiImplementation = RhiResourceAccessor::implementation(rhiSwapChain);
++    assert(rhiImplementation);
+ 
+     assert(m_quickView->rhi()->backend() == QRhi::D3D11 || m_quickView->rhi()->backend() == QRhi::D3D12);
+ 
+-- 
+2.56.1.windows.1
+
