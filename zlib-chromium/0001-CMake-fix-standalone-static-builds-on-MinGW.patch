@@ -1,0 +1,151 @@
+From 58ce917d88b3719e486db9bc81fb59bfbe3be9ca Mon Sep 17 00:00:00 2001
+From: Ruonan <yu_ruonan@outlook.com>
+Date: Thu, 3 Dec 2026 23:36:07 +0800
+Subject: [PATCH] CMake: fix standalone static builds on MinGW
+
+Recognize AMD64 processor names and select Windows CPU feature detection.
+Restrict DLL definition generation to MSVC shared builds so static builds
+no longer need files missing from Chromium's win32 directory.
+
+Provide static aliases for the tools, retain the conventional libz.a name,
+and include the Windows I/O implementation when building minizip. Keep
+ZLIB::ZLIB available to consumers of a static-only installation and export
+the standard zlib API without Chromium's symbol prefix.
+
+Based on Chromium zlib 6c58acf8b576ffb36af94ff5eedded7a0f3edb66.
+---
+ CMakeLists.txt      | 25 +++++++++++++++++++------
+ zconf.h             |  2 +-
+ zlibConfig.cmake.in | 22 ++++++++++------------
+ 3 files changed, 30 insertions(+), 19 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 2d8bed5..cf52f66 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -97,7 +97,7 @@ if (ENABLE_SIMD_OPTIMIZATIONS)
+   SET(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread")
+   SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread")
+ 
+-  if (CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
++  if (CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$")
+     add_definitions(-DDEFLATE_COMPARE256_64LE)
+     add_definitions(-DINFLATE_CHUNK_SIMD_SSE2)
+     add_definitions(-DADLER32_SIMD_SSSE3)
+@@ -109,7 +109,11 @@ if (ENABLE_SIMD_OPTIMIZATIONS)
+     endif()
+     add_definitions(-DDEFLATE_SLIDE_HASH_SSE2)
+     # Required by CPU features detection code.
+-    add_definitions(-DX86_NOT_WINDOWS)
++    if (WIN32)
++      add_definitions(-DX86_WINDOWS)
++    else()
++      add_definitions(-DX86_NOT_WINDOWS)
++    endif()
+   endif()
+ 
+   if ((CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64") OR
+@@ -156,7 +160,7 @@ endif()
+ #
+ # Create zlib.def.cmakein
+ #
+-if(NOT ZLIB_DEF_WRITTEN)
++if(MSVC AND ZLIB_BUILD_SHARED AND NOT ZLIB_DEF_WRITTEN)
+     file(STRINGS "${zlib_SOURCE_DIR}/win32/zlib.def" ZLIB_DEF_LINES)
+ 
+     set(ZLIB_DEF_OUT "")
+@@ -186,7 +190,7 @@ if(NOT ZLIB_DEF_WRITTEN)
+         TRUE
+         CACHE BOOL "zlib.def.cmakein was created")
+     mark_as_advanced(ZLIB_DEF_WRITTEN)
+-endif(NOT ZLIB_DEF_WRITTEN)
++endif()
+ 
+ #
+ #Create zlib.map
+@@ -274,7 +278,9 @@ endif()
+ 
+ configure_file(${zlib_SOURCE_DIR}/zlib.pc.cmakein ${ZLIB_PC} @ONLY)
+ configure_file(${zlib_BINARY_DIR}/zconf.h.cmakein ${zlib_BINARY_DIR}/zconf.h)
+-configure_file(${zlib_BINARY_DIR}/zlib.def.cmakein ${zlib_BINARY_DIR}/zlib.def)
++if(MSVC AND ZLIB_BUILD_SHARED)
++    configure_file(${zlib_BINARY_DIR}/zlib.def.cmakein ${zlib_BINARY_DIR}/zlib.def)
++endif()
+ configure_file(${zlib_BINARY_DIR}/zlib.map.cmakein ${zlib_BINARY_DIR}/zlib.map)
+ 
+ # ============================================================================
+@@ -439,6 +445,10 @@ if(ZLIB_BUILD_STATIC)
+     add_library(zlibstatic STATIC ${ZLIB_SRCS} ${ZLIB_PUBLIC_HDRS}
+                                   ${ZLIB_PRIVATE_HDRS})
+     add_library(ZLIB::ZLIBSTATIC ALIAS zlibstatic)
++    if(NOT ZLIB_BUILD_SHARED)
++        add_library(zlib ALIAS zlibstatic)
++        add_library(ZLIB::ZLIB ALIAS zlibstatic)
++    endif()
+     target_include_directories(
+         zlibstatic
+         PUBLIC $<BUILD_INTERFACE:${zlib_BINARY_DIR}>
+@@ -465,7 +475,7 @@ if(ZLIB_BUILD_STATIC)
+     else(MSVC)
+         set_target_properties(zlibstatic
+             PROPERTIES
+-                ARCHIVE_OUTPUT_NAME z${zlib_static_suffix})
++                ARCHIVE_OUTPUT_NAME z)
+     endif(MSVC)
+ 
+     set_target_properties(zlibstatic
+@@ -621,6 +631,9 @@ if (BUILD_MINIZIP_BIN)
+     contrib/minizip/unzip.h contrib/minizip/zip.c contrib/minizip/zip.h
+     contrib/minizip/ints.h contrib/minizip/skipset.h
+     )
++  if(WIN32)
++    target_sources(minizip_bin PRIVATE contrib/minizip/iowin32.c)
++  endif()
+   target_link_libraries(minizip_bin zlib)
+ endif()
+ 
+diff --git a/zconf.h b/zconf.h
+index 62e0314..0cfdffe 100644
+--- a/zconf.h
++++ b/zconf.h
+@@ -17,7 +17,7 @@
+ #if !defined(CHROMIUM_ZLIB_NO_CHROMECONF)
+ /* This include does prefixing as below, but with an updated set of names.  Also
+  * sets up export macros in component builds. */
+-#include "chromeconf.h"
++/* Standalone builds export the standard zlib API without a Cr_z_ prefix. */
+ #endif
+ 
+ /*
+diff --git a/zlibConfig.cmake.in b/zlibConfig.cmake.in
+index 72c3104..d1d9677 100644
+--- a/zlibConfig.cmake.in
++++ b/zlibConfig.cmake.in
+@@ -24,17 +24,15 @@ else(ZLIB_FIND_COMPONENTS)
+                 OPTIONAL)
+     endforeach(_component_config IN LISTS _ZLIB_supported_components)
+ 
+-    if(NOT TARGET ZLIB::ZLIB)
++    if(NOT TARGET ZLIB::ZLIB AND NOT TARGET ZLIB::ZLIBSTATIC)
+         set(ZLIB_FOUND False)
+-        set(ZLIB_NOT_FOUND_MESSAGE "Target ZLIB::ZLIB not created\n")
+-        string(APPEND ZLIB_NOT_FOUND_MESSAGE "build zlib with support for shared libs or\n")
+-        string(APPEND ZLIB_NOT_FOUND_MESSAGE "specify COMPONENTS static in your find_package call")
+-    endif(NOT TARGET ZLIB::ZLIB)
+-
+-    if(NOT TARGET ZLIB::ZLIBSTATIC)
+-        set(ZLIB_FOUND False)
+-        set(ZLIB_NOT_FOUND_MESSAGE "Target ZLIB::ZLIBSTATIC not created\n")
+-        string(APPEND ZLIB_NOT_FOUND_MESSAGE "build zlib with support for static libs or\n")
+-        string(APPEND ZLIB_NOT_FOUND_MESSAGE "specify COMPONENTS shared in your find_package call")
+-    endif(NOT TARGET ZLIB::ZLIBSTATIC)
++        set(ZLIB_NOT_FOUND_MESSAGE "No zlib library target was installed.")
++    endif()
+ endif(ZLIB_FIND_COMPONENTS)
++
++# Keep the conventional target available for static-only installations.
++if(NOT TARGET ZLIB::ZLIB AND TARGET ZLIB::ZLIBSTATIC)
++    add_library(ZLIB::ZLIB INTERFACE IMPORTED)
++    set_target_properties(ZLIB::ZLIB PROPERTIES
++        INTERFACE_LINK_LIBRARIES ZLIB::ZLIBSTATIC)
++endif()
