@@ -1,0 +1,25 @@
+From a8754038c5cad566ee95fe2d86de099309abe948 Mon Sep 17 00:00:00 2001
+From: Sihu Hwang <129564966+hwangsihu@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 10:18:19 +0900
+Subject: [PATCH] vulkan: convert bf16 P to float for the coopmat1 FA row sum
+
+---
+ ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp b/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp
+index 6c14e925..e6c7b942 100644
+--- a/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp
++++ b/ggml/src/ggml-vulkan/vulkan-shaders/flash_attn_cm1.comp
+@@ -551,7 +551,7 @@ void main() {
+                     const vec4 mfvec = vec4(Mf[r], Mf[r + 1], Mf[r + 2], Mf[r + 3]);
+                     const FLOAT_TYPEV4 Pf = FLOAT_TYPEV4(exp(vec4(sfsh[row / 4 + col * sfshstride]) - mfvec));
+                     [[unroll]] for (uint32_t vec_idx = 0; vec_idx < 4; ++vec_idx) {
+-                        Lf[r + vec_idx] += Pf[vec_idx];
++                        Lf[r + vec_idx] += float(Pf[vec_idx]);
+                     }
+                     Psh[col * psh_stride + row / 4] = Pf;
+                 }
+-- 
+2.56.1.windows.2
+
